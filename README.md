@@ -2,7 +2,7 @@
 
 A fast, streaming web transcription app built for audio and video files with live Server-Sent Events (SSE) progress, FFmpeg preprocessing, Google Gemini (`gemini-3.5-flash-lite`) primary transcription, and split Vercel + Render hosting.
 
-- **(Vercel):** `https://pdc-19-verbatim-flow.vercel.app`
+(Vercel): https://pdc-19-verbatim-flow.vercel.app/
 
 ## Problem Statement
 
