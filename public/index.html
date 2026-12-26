@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VerbatimFlow — Exact AI Video Transcription</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <div class="bg-aurora" aria-hidden="true">
+    <span class="orb orb-1"></span>
+    <span class="orb orb-2"></span>
+    <span class="orb orb-3"></span>
+    <div class="bg-grid"></div>
+  </div>
+
+  <div id="appShell">
+    <header class="site-header">
+      <nav class="navbar container">
+        <a href="#home" class="brand" data-nav="home">
+          <span class="brand-dot"></span>
+          <span>Verbatim<strong>Flow</strong></span>
+        </a>
+
+        <ul class="nav-links">
+          <li><a href="#home" class="nav-link active" data-nav="home">Home</a></li>
+          <li><a href="#studio" class="nav-link" data-nav="studio">Transcribe</a></li>
+          <li><a href="#videos" class="nav-link" data-nav="videos">My Videos</a></li>
+          <li><a href="#scripts" class="nav-link" data-nav="scripts">My Scripts</a></li>
+        </ul>
+
+        <div class="nav-actions">
+          <span id="userChip" class="user-chip hidden"></span>
+          <button id="openAuthBtn" class="btn btn-gradient" type="button">Login / Sign Up</button>
+          <button id="logoutBtn" class="btn btn-ghost hidden" type="button">Logout</button>
+        </div>
+      </nav>
+    </header>
+
+    <main>
+      <section id="view-home" class="page-view active">
+        <section class="hero container">
+          <p class="eyebrow">AI Audio Intelligence • Hindi, English & Hinglish</p>
+          <h1 class="hero-title">Verbatim<span class="grad-text">Flow</span></h1>
+          <h2 class="hero-subtitle">Turn noisy stage videos into crystal-clear, timestamped scripts.</h2>
+          <p class="hero-desc">
+            Upload recordings up to 30 minutes and watch live word-by-word transcription stream in real time with
+            percentage progress, smart noise cleanup, speaker-ready timestamps, and one-click SRT/TXT/JSON exports.
+          </p>
+          <div class="hero-cta">
+            <button class="btn btn-gradient btn-lg" type="button" data-nav="studio">Start Transcribing</button>
+            <button class="btn btn-outline btn-lg" type="button" data-nav="auth-focus">Login / Create Account</button>
+          </div>
+          <div class="hero-stats">
+            <span><strong>30 Min</strong> max video</span>
+            <span><strong>Live %</strong> progress engine</span>
+            <span><strong>SRT / TXT / JSON</strong> exports</span>
+          </div>
+        </section>
+
+        <section class="editorial container">
+          <h2 class="section-heading">Built for real-world audio, not just quiet rooms.</h2>
+          <p class="section-lead">
+            Events, podcasts, interviews, and mixed Hindi-English audio stay organized inside your account.
+          </p>
+          <div class="feature-strip">
+            <article class="feature-item">
+              <span class="feature-num">01</span>
+              <h3>Live Progress Waves</h3>
+              <p>Track exact percentage progress from upload and normalization through every segment.</p>
+            </article>
+            <article class="feature-item">
+              <span class="feature-num">02</span>
+              <h3>My Videos & Scripts</h3>
+              <p>Every processed file stays in your account with instant preview, export, and delete.</p>
+            </article>
+            <article class="feature-item">
+              <span class="feature-num">03</span>
+              <h3>Exact + Polished Modes</h3>
+              <p>Switch between strict verbatim text and clean grammatical subtitles anytime.</p>
+            </article>
+          </div>
+        </section>
+
+        <section id="auth-section" class="auth-section container">
+          <div class="auth-copy">
+            <p class="eyebrow">Account Required For Studio & Library</p>
+            <h2 class="section-heading">Sign in or create your account.</h2>
+            <p class="section-lead">
+              The landing page remains open, but switching to Transcribe, My Videos, or My Scripts requires an active account.
+            </p>
+            <p id="lockBanner" class="lock-banner">Login required to switch to Transcribe, My Videos, or My Scripts.</p>
+          </div>
+
+          <div id="authCard" class="glass-card auth-card">
+            <div class="auth-tabs">
+              <button type="button" class="auth-tab active" data-auth-tab="login">Login</button>
+              <button type="button" class="auth-tab" data-auth-tab="register">Create Account</button>
+            </div>
+            <form id="authForm">
+              <input type="text" id="authName" placeholder="Full Name" class="hidden" />
+              <input type="email" id="authEmail" placeholder="Email Address" required autocomplete="email" />
+              <input type="password" id="authPassword" placeholder="Password (min 6 chars)" required autocomplete="current-password" />
+              <button type="submit" class="btn btn-gradient btn-full" id="authSubmitBtn">Login</button>
+              <p id="authMsg" class="form-msg"></p>
+            </form>
+          </div>
+        </section>
+      </section>
+
+      <section id="view-studio" class="page-view container">
+        <div class="view-header">
+          <p class="eyebrow">Live Transcription Studio</p>
+          <h2 class="section-heading">Upload & watch it transcribe live.</h2>
+          <p class="section-lead">Select your video file, choose Exact or Grammatical mode, and monitor real-time progress.</p>
+        </div>
+
+        <div class="glass-card upload-bar">
+          <label class="file-picker">
+            <input type="file" id="videoInput" accept="video/*,audio/*" />
+            <span class="btn btn-outline">Select Video (Max 30 Min)</span>
+            <span id="fileNameLabel" class="file-label">No file selected</span>
+          </label>
+          <div class="mode-btns">
+            <button id="btnExact" class="btn btn-gradient" type="button">Normal Transcribe (Exact)</button>
+            <button id="btnPolish" class="btn btn-outline" type="button">Grammatical Transcribe</button>
+          </div>
+        </div>
+
+        <div id="progressPanel" class="glass-card progress-panel hidden">
+          <div class="progress-top">
+            <div class="wave-bars" aria-hidden="true">
+              <span></span><span></span><span></span><span></span><span></span>
+            </div>
+            <div>
+              <h3 id="progressStatus">Transcribing audio...</h3>
+              <p id="progressSub">Normalizing audio & streaming segments</p>
+            </div>
+            <div id="progressPercent" class="progress-percent">0%</div>
+          </div>
+          <div class="progress-track">
+            <div id="progressFill" class="progress-fill" style="width: 0%"></div>
+          </div>
+        </div>
+
+        <div id="transcriptPanel" class="glass-card transcript-panel">
+          <div class="panel-header">
+            <h3 id="transcriptHeading">Live Transcript (Exact)</h3>
+            <div class="export-btns">
+              <button id="btnCopy" class="btn btn-ghost" type="button">Copy</button>
+              <button id="btnTxt" class="btn btn-ghost" type="button">Download .TXT</button>
+              <button id="btnSrt" class="btn btn-ghost" type="button">Download .SRT</button>
+              <button id="btnJson" class="btn btn-gradient" type="button">Download .JSON</button>
+            </div>
+          </div>
+          <div id="transcriptList" class="transcript-list">
+            <p class="empty-state">Upload a video above to see live timestamped lines appear here.</p>
+          </div>
+        </div>
+      </section>
+
+      <section id="view-videos" class="page-view container">
+        <div class="view-header">
+          <p class="eyebrow">Account Library</p>
+          <h2 class="section-heading">My Videos</h2>
+          <p class="section-lead">All videos you have processed in this account.</p>
+        </div>
+        <div id="myVideosList" class="library-grid"></div>
+      </section>
+
+      <section id="view-scripts" class="page-view container">
+        <div class="view-header">
+          <p class="eyebrow">Saved Transcripts</p>
+          <h2 class="section-heading">My Scripts</h2>
+          <p class="section-lead">Browse, copy, download, or delete every script generated by VerbatimFlow.</p>
+        </div>
+        <div id="myScriptsList" class="library-grid"></div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div class="container footer-grid">
+        <div>
+          <a href="#home" class="brand" data-nav="home"><span class="brand-dot"></span><span>Verbatim<strong>Flow</strong></span></a>
+          <p class="footer-text">Exact Hindi, English & Hinglish video transcription studio.</p>
+        </div>
+        <div>
+          <h4>Pages</h4>
+          <a href="#home" data-nav="home">Home</a>
+          <a href="#studio" data-nav="studio">Transcribe</a>
+          <a href="#videos" data-nav="videos">My Videos</a>
+          <a href="#scripts" data-nav="scripts">My Scripts</a>
+        </div>
+        <div>
+          <h4>Exports</h4>
+          <span>SRT Subtitles</span>
+          <span>Plain .TXT</span>
+          <span>Structured .JSON</span>
+        </div>
+      </div>
+      <div class="container footer-bottom">
+        <span>© 2026 VerbatimFlow. All rights reserved.</span>
+      </div>
+    </footer>
+  </div>
+
+  <script src="/app.js"></script>
+</body>
+</html>
