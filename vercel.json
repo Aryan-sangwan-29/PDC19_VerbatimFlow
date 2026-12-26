@@ -1,0 +1,8 @@
+{
+  "rewrites": [
+    {
+      "source": "/api/(.*)",
+      "destination": "https://pdc19-verbatimflow.onrender.com/api/$1"
+    }
+  ]
+}
