@@ -1,4 +1,5 @@
 import sys
+import time
 import os
 import json
 import base64
@@ -36,6 +37,9 @@ def build_ssl_context():
 
 
 def run_whisper_fallback(audio_path, reason):
+    if os.environ.get("DISABLE_WHISPER_FALLBACK", "").strip() in {"1", "true", "yes"}:
+        sys.stderr.write(f"[gemini] Whisper fallback disabled ({reason})\n")
+        sys.exit(1)
     sys.stderr.write(f"[gemini] Falling back to local whisper ({reason})\n")
     script_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "transcribe.py")
     model_name = os.environ.get("WHISPER_MODEL", "medium")
@@ -105,16 +109,34 @@ def main():
     )
 
     ctx = build_ssl_context()
-    try:
-        with urllib.request.urlopen(req, timeout=180, context=ctx) as resp:
-            data = json.loads(resp.read().decode("utf-8"))
-    except urllib.error.HTTPError as e:
-        err_body = e.read().decode("utf-8", "replace")
-        sys.stderr.write(f"[gemini] HTTP {e.code} {e.reason}: {err_body}\n")
-        run_whisper_fallback(audio_path, f"HTTP {e.code}")
-    except Exception as e:
-        sys.stderr.write(f"[gemini] Request error: {e}\n")
-        run_whisper_fallback(audio_path, str(e))
+    max_retries = int(os.environ.get("GEMINI_MAX_RETRIES", "4"))
+    data = None
+    last_reason = "unknown error"
+
+    for attempt in range(max_retries + 1):
+        try:
+            with urllib.request.urlopen(req, timeout=180, context=ctx) as resp:
+                data = json.loads(resp.read().decode("utf-8"))
+            break
+        except urllib.error.HTTPError as e:
+            err_body = e.read().decode("utf-8", "replace")
+            sys.stderr.write(f"[gemini] HTTP {e.code} {e.reason}: {err_body}\n")
+            last_reason = f"HTTP {e.code}"
+            if e.code in (429, 500, 502, 503, 504) and attempt < max_retries:
+                delay = min(20.0, (2 ** attempt) * 2.0) + (attempt * 0.5)
+                sys.stderr.write(f"[gemini] Retrying in {delay:.1f}s (attempt {attempt + 1}/{max_retries})...\n")
+                time.sleep(delay)
+                continue
+            run_whisper_fallback(audio_path, last_reason)
+        except Exception as e:
+            sys.stderr.write(f"[gemini] Request error: {e}\n")
+            last_reason = str(e)
+            if attempt < max_retries:
+                delay = min(20.0, (2 ** attempt) * 2.0)
+                sys.stderr.write(f"[gemini] Retrying in {delay:.1f}s (attempt {attempt + 1}/{max_retries})...\n")
+                time.sleep(delay)
+                continue
+            run_whisper_fallback(audio_path, last_reason)
 
     try:
         raw = data["candidates"][0]["content"]["parts"][0]["text"].strip()
