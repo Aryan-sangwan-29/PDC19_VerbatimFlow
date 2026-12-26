@@ -65,7 +65,7 @@ def main():
     if not api_key or api_key in {"YOUR_KEY", "AIzaSy...", "PASTE_REAL_KEY_HERE"}:
         run_whisper_fallback(audio_path, "missing or placeholder GEMINI_API_KEY")
 
-    model_name = os.environ.get("GEMINI_AUDIO_MODEL", "gemini-2.5-flash")
+    model_name = os.environ.get("GEMINI_AUDIO_MODEL", "gemini-3.5-flash-lite")
     try:
         with open(audio_path, "rb") as f:
             b64_audio = base64.b64encode(f.read()).decode("ascii")
